@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>San Valentín 💘</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  text-align:center;
+  background:#ffdde1;
+  overflow:hidden;
+}
+
+/* Fondo corazones */
+.hearts {
+  position:fixed;
+  width:100%;
+  height:100%;
+  top:0;
+  left:0;
+  z-index:-1;
+  background:
+  radial-gradient(circle at 10% 20%, #ffb6c1 2px, transparent 2px),
+  radial-gradient(circle at 90% 80%, #ff8fa3 3px, transparent 3px),
+  radial-gradient(circle at 50% 50%, #ff6b81 2px, transparent 2px);
+  background-size: 120px 120px;
+  animation: move 6s linear infinite;
+}
+
+@keyframes move {
+  from {background-position: 0 0;}
+  to {background-position: 120px 120px;}
+}
+
+/* Centrado vertical */
+.container{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* Tarjeta */
+.card{
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 0 20px rgba(0,0,0,.2);
+}
+
+/* Botones */
+.botones{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  position:relative;
+}
+
+button{
+  padding:12px 25px;
+  font-size:18px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  transition: all 0.5s ease;
+}
+
+#yes{
+  background:#ff4d6d;
+  color:white;
+  transition: all 2s ease-in-out;
+}
+
+#no{
+  background:#ccc;
+  color:black;
+  position:relative;
+  transition: all 0.3s ease;
+}
+
+/* Imágenes bien adaptadas */
+img{
+  max-width: 90vw;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 20px;
+  transition: opacity 1s ease-in-out;
+  box-shadow: 0 0 30px rgba(0,0,0,0.3);
+}
+
+/* Ocultar pantallas */
+#pantalla2, #pantalla3, #pantallaFinal{
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts"></div>
+
+<!-- AUDIO GLOBAL -->
+<audio id="musicaGlobal"></audio>
+
+<!-- Pantalla 1 -->
+<div id="pantalla1" class="container">
+  <div class="card">
+    <h1>¿Quieres ser mi San Valentín? 💘</h1>
+    <div class="botones">
+      <button id="yes" onclick="aceptar()">Sí 💖</button>
+      <button id="no" onclick="moverNo()">No 😢</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pantalla 2 -->
+<div id="pantalla2" class="container">
+  <div class="card">
+    <h1>Pero no podía ser… yo tenía partido fuera y tú te ibas a Logroño 😭</h1>
+    <img src="https://media.giphy.com/media/ISOckXUybVfQ4/giphy.gif">
+    <br><br>
+    <button onclick="irAPantalla3()">PERO…</button>
+  </div>
+</div>
+
+<!-- Pantalla 3 -->
+<div id="pantalla3" class="container">
+  <div class="card">
+    <h1>Sin embargo, los astros se han alineado para que este día tan especial lo pasemos juntos ✨💕</h1>
+    <p>Y con tu padre también 😎</p>
+    <button onclick="irAFinal()">FIN ❤️</button>
+  </div>
+</div>
+
+<!-- Pantalla Final -->
+<div id="pantallaFinal" class="container">
+  <div class="card">
+    <h1>Por que tengamos más momentos como estos juntos 🥂✨💖</h1>
+    <img id="fotoCarrusel" src="foto1.jpg">
+  </div>
+</div>
+
+<script>
+
+/* ---------- MÚSICA ---------- */
+
+let canciones = [
+  "cancion1.mp3",
+  "cancion2.mp3",
+  "cancion3.mp3",
+  "cancion4.mp3"
+];
+
+let indiceCancion = 0;
+let musica = document.getElementById("musicaGlobal");
+
+/* Reproducir canción */
+function reproducirCancion(){
+  musica.src = canciones[indiceCancion];
+  musica.play().catch(()=>{});
+}
+
+/* Cuando termina, pasa a la siguiente */
+musica.addEventListener("ended", function(){
+  indiceCancion++;
+  if(indiceCancion >= canciones.length){
+    indiceCancion = 0;
+  }
+  reproducirCancion();
+});
+
+/* Inicia música en el primer click (obligatorio en móviles) */
+document.addEventListener("click", function iniciarMusica(){
+  reproducirCancion();
+  document.removeEventListener("click", iniciarMusica);
+}, { once:true });
+
+
+/* ---------- BOTÓN NO ---------- */
+
+let intentos = 0;
+let escalaNo = 1;
+
+function moverNo(){
+  intentos++;
+  const botonNo = document.getElementById("no");
+  const botonSi = document.getElementById("yes");
+
+  if(intentos < 10){
+
+    botonNo.style.position = "fixed";
+
+    const x = Math.random() * (window.innerWidth - 100);
+    const y = Math.random() * (window.innerHeight - 50);
+
+    botonNo.style.left = x + "px";
+    botonNo.style.top = y + "px";
+
+    escalaNo -= 0.08;
+    botonNo.style.transform = "scale(" + escalaNo + ")";
+
+  } else {
+
+    botonNo.style.display = "none";
+
+    botonSi.style.position = "fixed";
+    botonSi.style.top = "0";
+    botonSi.style.left = "0";
+    botonSi.style.width = "100vw";
+    botonSi.style.height = "100vh";
+    botonSi.style.fontSize = "50px";
+    botonSi.innerText = "SÍ QUIERO 💖";
+  }
+}
+
+
+/* ---------- NAVEGACIÓN ---------- */
+
+function aceptar(){
+  document.getElementById("pantalla1").style.display="none";
+  document.getElementById("pantalla2").style.display="flex";
+}
+
+function irAPantalla3(){
+  document.getElementById("pantalla2").style.display="none";
+  document.getElementById("pantalla3").style.display="flex";
+}
+
+function irAFinal(){
+  document.getElementById("pantalla3").style.display="none";
+  document.getElementById("pantallaFinal").style.display="flex";
+  iniciarCarrusel();
+}
+
+
+/* ---------- CARRUSEL FOTOS ---------- */
+
+let fotos = [
+   "foto1.jpeg",
+  "foto2.jpeg",
+  "foto3.jpeg",
+  "foto4.jpeg",
+  "foto5.jpeg",
+  "foto6.jpeg",
+  "foto7.jpeg",
+  "foto8.jpeg",
+  "foto9.jpeg",
+  "foto10.jpeg",
+  "foto11.jpeg",
+  "foto12.jpeg",
+  "foto13.jpeg",
+  "foto14.jpeg",
+  "foto15.jpeg",
+  "foto16.jpeg",
+  "foto17.jpeg",
+  "foto18.jpeg",
+  "foto19.jpeg",
+  "foto20.jpeg",
+  "foto21.jpeg",
+  "foto22.jpeg",
+  "foto23.jpeg",
+  "foto24.jpeg",
+  "foto25.jpeg",
+  "foto26.jpeg"
+  
+];
+
+let indiceFoto = 0;
+
+function iniciarCarrusel(){
+  const img = document.getElementById("fotoCarrusel");
+
+  setInterval(() => {
+
+    img.style.opacity = 0;
+
+    setTimeout(() => {
+      indiceFoto++;
+      if(indiceFoto >= fotos.length){
+        indiceFoto = 0;
+      }
+      img.src = fotos[indiceFoto];
+      img.style.opacity = 1;
+    }, 500);
+
+  }, 3500);
+}
+
+</script>
+
+</body>
+</html>
+
+
